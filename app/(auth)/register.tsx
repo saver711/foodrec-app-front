@@ -32,8 +32,8 @@ export default function RegisterScreen() {
 
   const register = () => {
     mutate({
-      username: "aaa3",
-      email: "aaaa3@apdiv.com",
+      username: "saver3",
+      email: "saver3@ss.com",
       password: "123456",
     })
   }

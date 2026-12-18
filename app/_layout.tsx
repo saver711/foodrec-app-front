@@ -3,7 +3,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet"
 import {
   DarkTheme,
   DefaultTheme,
-  ThemeProvider,
+  ThemeProvider
 } from "@react-navigation/native"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useFonts } from "expo-font"
@@ -21,20 +21,20 @@ export { ErrorBoundary } from "expo-router"
 
 export const unstable_settings = {
   // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: "(drawer)",
+  initialRouteName: "(drawer)"
 }
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync()
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false } },
+  defaultOptions: { queries: { retry: false } }
 })
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
-    ...FontAwesome.font,
+    ...FontAwesome.font
   })
   const colorScheme = useColorScheme()
 
@@ -62,8 +62,7 @@ export default function RootLayout() {
           <GestureHandlerRootView style={{ flex: 1 }}>
             <PaperProvider>
               <ToastProvider overrides={{ duration: 1500 }}>
-                
-                  <RootLayoutNav />
+                <RootLayoutNav />
               </ToastProvider>
             </PaperProvider>
           </GestureHandlerRootView>
@@ -84,7 +83,7 @@ function RootLayoutNav() {
   const [isNavigationReady, setNavigationReady] = useState(false)
   const rootNavigation = useRootNavigation()
   useEffect(() => {
-    const unsubscribe = rootNavigation?.addListener("state", (event) => {
+    const unsubscribe = rootNavigation?.addListener("state", event => {
       setNavigationReady(true)
     })
     return function cleanup() {

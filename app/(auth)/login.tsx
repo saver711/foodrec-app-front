@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import axios, { AxiosResponse } from "axios"
 import { Link, Stack } from "expo-router"
 import { Button, StyleSheet } from "react-native"
+import { Text } from "../../components/Themed"
 import {
   LoginPayload,
   RefreshTokenResponse,
@@ -11,10 +12,9 @@ import {
 import { baseURL, useAxios } from "../api/axios-util"
 import { StrapiError } from "../api/models/strapi-error"
 import { useUserStore } from "../store/user.store"
-import { Text } from "../../components/Themed"
 export default function LoginScreen() {
-  const { afterSuccessAuth, user: currentUser } = useUserStore()
-const request = useAxios()
+  const { afterSuccessAuth, user: currentUser, logout } = useUserStore()
+  const request = useAxios()
   const { data, error, isPending, mutate } = useMutation<
     AxiosResponse<UserResponse>,
     StrapiError,
@@ -22,7 +22,7 @@ const request = useAxios()
     unknown
   >({
     mutationFn: (loginPayload: LoginPayload) =>
-    axios.post<UserResponse>(`${baseURL}auth/local`, loginPayload),
+      axios.post<UserResponse>(`${baseURL}auth/local`, loginPayload),
     onSuccess: (userResponse) => {
       const user: User = {
         jwt: userResponse.data.jwt,
@@ -40,7 +40,7 @@ const request = useAxios()
     StrapiError
   >({
     mutationFn: () =>
-    axios.post<RefreshTokenResponse>(`${baseURL}token/refresh`),
+      axios.post<RefreshTokenResponse>(`${baseURL}token/refresh`),
     onSuccess: (refreshTokenResponse) => {
       if (currentUser) {
         const user: User = {
@@ -57,7 +57,7 @@ const request = useAxios()
 
   const login = () => {
     mutate({
-      identifier: "aaa3",
+      identifier: "saver2",
       password: "123456",
     })
   }
@@ -67,10 +67,11 @@ const request = useAxios()
       <Stack.Screen options={{ headerShown: false }} />
       <Button title="login" onPress={login} />
       <Button title="login" onPress={login} />
-      <Text>{baseURL}</Text>
+      <Text className="text-white">{baseURL}</Text>
       <Button title="login" onPress={login} />
-      <Button title="refresh" onPress={()=>refresh()} />
-      <Link href="/register">Register</Link>
+      <Button title="logout" onPress={logout} />
+      <Button title="refresh" onPress={() => refresh()} />
+      <Link className="text-white" href="/register">Register</Link>
     </>
   )
 }
