@@ -2,7 +2,7 @@ import { FontAwesome } from "@expo/vector-icons"
 import {
   BottomSheetModal,
   BottomSheetModalProvider,
-  BottomSheetScrollView,
+  BottomSheetScrollView
 } from "@gorhom/bottom-sheet"
 import { useQuery } from "@tanstack/react-query"
 import { AxiosResponse } from "axios"
@@ -25,8 +25,6 @@ import { usePushNotifications } from "../../shared/hooks/use-notifications"
 import { useCurrentRegionStore } from "../../store/current-region.store"
 const snapPoints = ["45%", "100%"]
 export default function HomeScreen() {
-  const { expoPushToken, notification } = usePushNotifications()
-  console.log(`HomeScreen ~ expoPushToken:`, expoPushToken)
   const mapRef = useRef<MapView>()
 
   const request = useAxios()
@@ -38,81 +36,82 @@ export default function HomeScreen() {
   const [userLocationErrorMsg, setUserLocationErrorMsg] = useState<
     string | null
   >(null)
-  useEffect(() => {
-    ;(async () => {
-      setIsLoadingUserLocation(true)
-      let { status } = await ExpoLocation.requestForegroundPermissionsAsync()
-      if (status !== "granted") {
-        setUserLocationErrorMsg("Permission to access location was denied")
-        setIsLoadingUserLocation(false)
-        return
-      }
 
-      const location = await ExpoLocation.getCurrentPositionAsync({
-        accuracy: ExpoLocation.Accuracy.Highest,
-      })
-      setUserLocation(location)
-      const region: Region = {
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude,
-        latitudeDelta: 0.04,
-        longitudeDelta: 0.05,
-      }
-      changeRegion(region)
-      setUserLocationErrorMsg(null)
-      setIsLoadingUserLocation(false)
-    })()
-  }, [])
+  // useEffect(() => {
+  //   ;(async () => {
+  //     setIsLoadingUserLocation(true)
+  //     let { status } = await ExpoLocation.requestForegroundPermissionsAsync()
+  //     if (status !== "granted") {
+  //       setUserLocationErrorMsg("Permission to access location was denied")
+  //       setIsLoadingUserLocation(false)
+  //       return
+  //     }
+
+  //     const location = await ExpoLocation.getCurrentPositionAsync({
+  //       accuracy: ExpoLocation.Accuracy.Highest,
+  //     })
+  //     setUserLocation(location)
+  //     const region: Region = {
+  //       latitude: location.coords.latitude,
+  //       longitude: location.coords.longitude,
+  //       latitudeDelta: 0.04,
+  //       longitudeDelta: 0.05,
+  //     }
+  //     changeRegion(region)
+  //     setUserLocationErrorMsg(null)
+  //     setIsLoadingUserLocation(false)
+  //   })()
+  // }, [])
 
   // Get Locations
-  const {
-    data: locations,
-    error: fetchingLocationsError,
-    isLoading: isLoadingLocations,
-  } = useQuery<AxiosResponse<StrapiWrapper<Location[]>, any>, StrapiError>({
-    queryKey: ["locations"],
-    queryFn: () =>
-      request.get<StrapiWrapper<Location[]>>("locations", {
-        params: { populate: "restaurant" },
-      }),
-  })
+  // const {
+  //   data: locations,
+  //   error: fetchingLocationsError,
+  //   isLoading: isLoadingLocations,
+  // } = useQuery<AxiosResponse<StrapiWrapper<Location[]>, any>, StrapiError>({
+  //   queryKey: ["locations"],
+  //   queryFn: () =>
+  //     request.get<StrapiWrapper<Location[]>>("locations", {
+  //       params: { populate: "restaurant" },
+  //     }),
+  // })
 
   // ACTIVE RESTAURANT LOCATION
-  const [activeRestaurantLocation, setActiveRestaurantLocation] =
-    useState<Location | null>(null)
+  // const [activeRestaurantLocation, setActiveRestaurantLocation] =
+  //   useState<Location | null>(null)
 
-  const activeRestaurantId =
-    activeRestaurantLocation?.attributes.restaurant.data?.id
+  // const activeRestaurantId =
+  //   activeRestaurantLocation?.attributes.restaurant.data?.id
 
   // BOTTOM SHEET
-  const sheetRef = useRef<BottomSheetModal>(null)
+  // const sheetRef = useRef<BottomSheetModal>(null)
 
-  const [isSheetIndicatorHidden, setIsSheetIndicatorHidden] = useState(false)
-  const openRestaurantModal = () => {
-    sheetRef.current?.present()
-  }
-  const closeModal = () => {
-    sheetRef.current?.collapse()
-  }
+  // const [isSheetIndicatorHidden, setIsSheetIndicatorHidden] = useState(false)
+  // const openRestaurantModal = () => {
+  //   sheetRef.current?.present()
+  // }
+  // const closeModal = () => {
+  //   sheetRef.current?.collapse()
+  // }
 
   // bottom sheet
-  const handleSheetChange = (index: number) => {
-    if (index === 1) {
-      setIsSheetIndicatorHidden(true)
-    } else {
-      setIsSheetIndicatorHidden(false)
-    }
-  }
+  // const handleSheetChange = (index: number) => {
+  //   if (index === 1) {
+  //     setIsSheetIndicatorHidden(true)
+  //   } else {
+  //     setIsSheetIndicatorHidden(false)
+  //   }
+  // }
 
   // onRegionChange
-  const onRegionChange = (region: Region) => {
-    changeRegion(region)
-  }
+  // const onRegionChange = (region: Region) => {
+  //   changeRegion(region)
+  // }
 
   // ERROR - USER LOCATION
-  if (userLocationErrorMsg) {
-    console.log(`🚀 ~ TabTwoScreen ~ locationErrorMsg:`, userLocationErrorMsg)
-  }
+  // if (userLocationErrorMsg) {
+  //   console.log(`🚀 ~ TabTwoScreen ~ locationErrorMsg:`, userLocationErrorMsg)
+  // }
 
   // LOADING
   // if (isLoadingUserLocation || isLoadingLocations) {
@@ -120,22 +119,26 @@ export default function HomeScreen() {
   // }
 
   // ERROR - LOCATIONS
-  if (fetchingLocationsError) {
-    console.log(`tionsError:`, fetchingLocationsError)
-  }
+  // if (fetchingLocationsError) {
+  //   console.log(`tionsError:`, fetchingLocationsError)
+  // }
 
   return (
     <View style={styles.container}>
       <Text>TOKEN</Text>
       <Text>TOKEN</Text>
       <Text>TOKEN</Text>
+      <Text>Token: {expoPushToken?.data ?? ""}</Text>
+      <Text>Notification: {data}</Text>
+
       <TextInput value={expoPushToken?.data} />
+
       {userLocation && region && (
         <>
           <View
             style={{
               width: "100%",
-              height: "100%",
+              height: "100%"
             }}
           >
             <MapView
@@ -161,7 +164,7 @@ export default function HomeScreen() {
 
               {/* ALL LOCATIONS - FIXME: Later on it is better to load them lazily */}
               {locations &&
-                locations.data.data.map((location) => (
+                locations.data.data.map(location => (
                   <RestaurantMarker
                     key={location.id}
                     openRestaurantModal={openRestaurantModal}
@@ -178,7 +181,7 @@ export default function HomeScreen() {
         <BottomSheetModalProvider>
           <BottomSheetModal
             {...(isSheetIndicatorHidden && {
-              handleIndicatorStyle: styles.headerIndicator,
+              handleIndicatorStyle: styles.headerIndicator
             })}
             ref={sheetRef}
             snapPoints={snapPoints}
@@ -197,7 +200,7 @@ export default function HomeScreen() {
                   <Link
                     href={{
                       pathname: "/restaurant-details",
-                      params: { restaurantID: activeRestaurantId },
+                      params: { restaurantID: activeRestaurantId }
                     }}
                   >
                     <FontAwesome size={28} name="arrow-right" />
@@ -217,18 +220,18 @@ export default function HomeScreen() {
 }
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flex: 1
   },
   map: {
     width: "100%",
-    height: "100%",
+    height: "100%"
   },
   contentContainer: {
     backgroundColor: "white",
     padding: 15,
-    paddingTop: 20,
+    paddingTop: 20
   },
   headerIndicator: {
-    height: 0,
-  },
+    height: 0
+  }
 })

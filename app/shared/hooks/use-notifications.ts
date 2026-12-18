@@ -1,100 +1,97 @@
-import { isDevice } from "expo-device"
-import {
-  Notification,
-  ExpoPushToken,
-  setNotificationHandler,
-  Subscription,
-  getPermissionsAsync,
-  requestPermissionsAsync,
-  getExpoPushTokenAsync,
-  setNotificationChannelAsync,
-  AndroidImportance,
-  addNotificationReceivedListener,
-  addNotificationResponseReceivedListener,
-  removeNotificationSubscription,
-} from "expo-notifications"
-import * as Constants from "expo-constants"
-import { useEffect, useRef, useState } from "react"
+import { useState, useEffect, useRef } from "react"
+import * as Device from "expo-device"
+import * as Notifications from "expo-notifications"
+
+import Constants from "expo-constants"
 
 import { Platform } from "react-native"
+
 export type PushNotificationState = {
-  expoPushToken?: ExpoPushToken
-  notification?: Notification
+  expoPushToken?: Notifications.ExpoPushToken
+  notification?: Notifications.Notification
 }
+
 export const usePushNotifications = (): PushNotificationState => {
-  setNotificationHandler({
+  Notifications.setNotificationHandler({
     handleNotification: async () => ({
-      shouldPlaySound: true,
+      shouldPlaySound: false,
       shouldShowAlert: true,
-      shouldSetBadge: false,
-    }),
+      shouldSetBadge: false
+    })
   })
 
-  const [expoPushToken, setExpoPushToken] = useState<ExpoPushToken>()
-  const [notification, setNotification] = useState<Notification>()
+  const [expoPushToken, setExpoPushToken] = useState<
+    Notifications.ExpoPushToken | undefined
+  >()
 
-  const notificationListener = useRef<Subscription>()
-  const responseListener = useRef<Subscription>()
+  const [notification, setNotification] = useState<
+    Notifications.Notification | undefined
+  >()
+
+  const notificationListener = useRef<Notifications.Subscription>()
+  const responseListener = useRef<Notifications.Subscription>()
 
   async function registerForPushNotificationsAsync() {
     let token
-
-    if (isDevice) {
-      const { status: existingStatus } = await getPermissionsAsync()
+    if (Device.isDevice) {
+      const { status: existingStatus } =
+        await Notifications.getPermissionsAsync()
       let finalStatus = existingStatus
 
       if (existingStatus !== "granted") {
-        const { status } = await requestPermissionsAsync()
+        const { status } = await Notifications.requestPermissionsAsync()
         finalStatus = status
       }
       if (finalStatus !== "granted") {
-        alert("Failed to get push notifications token")
+        alert("Failed to get push token for push notification")
         return
       }
 
-      token = await getExpoPushTokenAsync({
-        projectId: Constants.default.easConfig?.projectId,
+      token = await Notifications.getExpoPushTokenAsync({
+        projectId: Constants.expoConfig?.extra?.eas.projectId
       })
     } else {
-      alert("Must be using a physical device")
+      alert("Must be using a physical device for Push notifications")
     }
 
     if (Platform.OS === "android") {
-      setNotificationChannelAsync("default", {
+      Notifications.setNotificationChannelAsync("default", {
         name: "default",
-        importance: AndroidImportance.MAX,
+        importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: "#FF231F7C",
+        lightColor: "#FF231F7C"
       })
-    }
-    if (Platform.OS === "ios") {
     }
 
     return token
   }
 
   useEffect(() => {
-    registerForPushNotificationsAsync().then((token) => {
+    registerForPushNotificationsAsync().then(token => {
       setExpoPushToken(token)
     })
 
-    notificationListener.current = addNotificationReceivedListener(
-      (notification) => {
+    notificationListener.current =
+      Notifications.addNotificationReceivedListener(notification => {
         setNotification(notification)
-      }
-    )
+      })
 
-    responseListener.current = addNotificationResponseReceivedListener(
-      (response) => {
-        console.log("notification response", response)
-      }
-    )
+    responseListener.current =
+      Notifications.addNotificationResponseReceivedListener(response => {
+        console.log(response)
+      })
 
     return () => {
-      removeNotificationSubscription(notificationListener.current!)
-      removeNotificationSubscription(responseListener.current!)
+      Notifications.removeNotificationSubscription(
+        notificationListener.current!
+      )
+
+      Notifications.removeNotificationSubscription(responseListener.current!)
     }
   }, [])
 
-  return { notification, expoPushToken }
+  return {
+    expoPushToken,
+    notification
+  }
 }
