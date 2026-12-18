@@ -1,0 +1,8 @@
+import { jest } from "@jest/globals"
+import { setUpTests } from "react-native-reanimated"
+
+setUpTests()
+
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
+)
