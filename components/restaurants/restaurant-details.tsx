@@ -5,7 +5,7 @@ import { LoadingOverlay } from "../shared/loading-overlay"
 import { useGetRestaurantDetails } from "./hooks/use-get-restaurant-details"
 
 type RestaurantDetailsProps = {
-  restaurantID: number
+  restaurantID: string
 }
 export const RestaurantDetails = ({ restaurantID }: RestaurantDetailsProps) => {
   const {
@@ -16,10 +16,7 @@ export const RestaurantDetails = ({ restaurantID }: RestaurantDetailsProps) => {
     id: restaurantID,
   })
 
-  const restaurantData = {
-    id: activeRestaurantData?.data.data.id,
-    ...activeRestaurantData?.data.data.attributes,
-  }
+  const restaurantData = activeRestaurantData?.data.data
 
   // LOADING
   if (isFetching) {

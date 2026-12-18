@@ -6,12 +6,9 @@ import * as SecureStore from "expo-secure-store"
 import { jwtDecode } from "jwt-decode"
 import { Platform } from "react-native"
 import { useToast } from 'react-native-paper-toast'
-import {
-  RefreshTokenResponse,
-  User,
-} from "../../components/user/models/user.model"
+import { RefreshTokenResponse, User } from "../../components/user/models/user.model"
 import { useUserStore } from "../store/user.store"
-import { StrapiError } from "./models/strapi-error"
+import { ApiResponse } from "./models/api-response"
 export const baseURL =
   Platform.OS === "android"
     ? process.env.EXPO_PUBLIC_ANDROID_API_URL
@@ -24,44 +21,33 @@ export const useAxios = () => {
   const axiosInstance = axios.create({
     baseURL,
     headers: {
-      Authorization: `Bearer ${currentUser?.jwt}`,
+      Authorization: `Bearer ${currentUser?.accessToken}`,
     },
   })
 
   axiosInstance.interceptors.request.use(async (req) => {
-    let isExpired = false
     const storedUser = await SecureStore.getItemAsync("user")
-    if (storedUser) {
-      const user: User = JSON.parse(storedUser)
-      const accessToken = user.jwt
-      req.headers.Authorization = `Bearer ${accessToken}`
+    if (!storedUser) return req
 
-      const decodedToken = jwtDecode(accessToken)
-      if (decodedToken.exp) {
-        isExpired = dayjs.unix(decodedToken.exp).diff(new Date()) < 1
-      }
-    }
+    const user: User = JSON.parse(storedUser)
+    req.headers.Authorization = `Bearer ${user.accessToken}`
 
-    if (!isExpired) return req
+    const decodedToken = jwtDecode(user.accessToken)
+    if (!decodedToken.exp || dayjs.unix(decodedToken.exp).diff(new Date()) >= 1) return req
 
     try {
       console.log('Refreshing the token')
-      
-      const response = await axios.post<RefreshTokenResponse>(
-        `${baseURL}token/refresh/`
-      )
-      if (currentUser) {
-        const user: User = {
-          ...currentUser,
-          jwt: response.data.jwt,
-        }
-        afterSuccessAuth(user)
-      }
 
-      req.headers.Authorization = `Bearer ${response.data.jwt}`
+      const response = await axios.post<ApiResponse<RefreshTokenResponse>>(
+        `${baseURL}auth/refresh-token`,
+        { refreshToken: user.refreshToken }
+      )
+      const { accessToken } = response.data.data
+      afterSuccessAuth({ ...user, accessToken })
+
+      req.headers.Authorization = `Bearer ${accessToken}`
     } catch (err) {
-      const error = err as StrapiError
-      if (error?.response.data.error.status === HttpStatusCode.Unauthorized) {
+      if (axios.isAxiosError(err) && err.response?.status === HttpStatusCode.Forbidden) {
         logout()
         router.replace("/login")
         toaster.show({message: "Session ended, Please login again."})

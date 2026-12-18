@@ -10,7 +10,7 @@ import { SavedLocation } from "../../components/locations/models/locations.model
 type RecentLocationsStore = {
   locations: SavedLocation[]
   init: () => void
-  addLocation: (locations: SavedLocation) => void
+  addLocation: (location: Omit<SavedLocation, "id">) => void
   removeLocation: (locationId: number) => void
 }
 export const useSavedLocationsStore = create<RecentLocationsStore>(
@@ -27,9 +27,8 @@ export const useSavedLocationsStore = create<RecentLocationsStore>(
           (location) => location.locationId === newLocation.locationId
         )
         if (!locationExists) {
-          locations.push(newLocation)
-          set({ locations })
-          await insertLocation(newLocation)
+          const { insertId } = await insertLocation(newLocation)
+          set({ locations: [...locations, { ...newLocation, id: insertId! }] })
         }
       },
       removeLocation: async (locationId) => {

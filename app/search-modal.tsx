@@ -7,12 +7,12 @@ import { Region } from "react-native-maps"
 import { Button, Searchbar } from "react-native-paper"
 import { Text, View } from "../components/Themed"
 import {
-  Location,
+  LocationWithRestaurant,
   SavedLocation,
 } from "../components/locations/models/locations.model"
-import { baseURL, useAxios } from "./api/axios-util"
-import { StrapiError } from "./api/models/strapi-error"
-import { StrapiWrapper } from "./api/models/strapi-wrapper"
+import { useAxios } from "./api/axios-util"
+import { ApiError } from "./api/models/api-error"
+import { ApiResponse } from "./api/models/api-response"
 import { useCurrentRegionStore } from "./store/current-region.store"
 import { useSavedLocationsStore } from "./store/recent-locations.store"
 
@@ -36,13 +36,14 @@ export default function ModalScreen() {
     error: fetchingLocationsError,
     isLoading: isLoadingLocations,
     refetch: search,
-  } = useQuery<AxiosResponse<StrapiWrapper<Location[]>, any>, StrapiError>({
+  } = useQuery<AxiosResponse<ApiResponse<LocationWithRestaurant[]>>, ApiError>({
     queryKey: ["locations", "search"],
     queryFn: () =>
-      request.get<StrapiWrapper<Location[]>>("locations", {
+      request.get<ApiResponse<LocationWithRestaurant[]>>("locations", {
         params: {
-          "filters[name][$contains]": searchQuery,
-          populate: "restaurant.logo",
+          name: searchQuery,
+          populate: "restaurant",
+          perPage: 25,
         },
       }),
     enabled: false,
@@ -67,10 +68,11 @@ export default function ModalScreen() {
       </View>
     )
   }
-  const renderLocationLink = (location: Location) => {
+  const renderLocationLink = (location: LocationWithRestaurant) => {
+    const [long, lat] = location.coordinates.coordinates
     const region: Region = {
-      latitude: location.attributes.lat,
-      longitude: location.attributes.long,
+      latitude: lat,
+      longitude: long,
       latitudeDelta: 0.04,
       longitudeDelta: 0.05,
     }
@@ -78,31 +80,28 @@ export default function ModalScreen() {
     const navigate = () => {
       changeRegion(region)
       navigation.goBack()
-      const toBeSavedLocation: SavedLocation = {
-        id: location.id,
-        address: location.attributes.address,
-        lat: location.attributes.lat,
-        long: location.attributes.long,
-        name: location.attributes.name,
+      const toBeSavedLocation: Omit<SavedLocation, "id"> = {
+        locationId: location._id,
+        address: location.address,
+        lat,
+        long,
+        name: location.name,
       }
       addLocation(toBeSavedLocation)
     }
     return (
       <View className="text-white">
         <Button onPress={navigate}>
-          {baseURL && (
+          {location.restaurant?.logo && (
             <Image
               source={{
-                uri:
-                  baseURL.slice(0, -5) +
-                  location.attributes.restaurant.data?.attributes.logo.data
-                    ?.attributes.formats.thumbnail.url,
+                uri: location.restaurant.logo,
                 width: 70,
                 height: 50,
               }}
             />
           )}
-          {location.attributes.name}
+          {location.name}
         </Button>
       </View>
     )
@@ -136,7 +135,7 @@ export default function ModalScreen() {
           <FlatList
             data={locationsData.data.data}
             renderItem={(location) => renderLocationLink(location.item)}
-            keyExtractor={(location) => location.id.toString()}
+            keyExtractor={(location) => location._id}
           />
         </>
       )}

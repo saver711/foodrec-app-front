@@ -19,7 +19,7 @@ export const initLocationsDB = () => {
       tx.executeSql(
         `CREATE TABLE IF NOT EXISTS locations (
         id INTEGER PRIMARY KEY NOT NULL,
-        locationId INTEGER NOT NULL,
+        locationId TEXT NOT NULL,
         name TEXT NOT NULL,
         address TEXT NOT NULL,
         lat REAL NOT NULL,
@@ -46,14 +46,14 @@ export const initLocationsDB = () => {
 
   return promise
 }
-export const insertLocation = (location: SavedLocation) => {
-  const promise = new Promise((resolve, reject) => {
+export const insertLocation = (location: Omit<SavedLocation, "id">) => {
+  const promise = new Promise<SQLite.SQLResultSet>((resolve, reject) => {
     database.transaction((tx) => {
       // 👁️ INSERT INTO
       tx.executeSql(
         `INSERT INTO locations (locationId, name, address, lat, long) VALUES (?, ?, ?, ?, ?)`,
         [
-          location.id,
+          location.locationId,
           location.name,
           location.address,
           location.lat,

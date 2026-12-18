@@ -1,36 +1,38 @@
-export type RefreshTokenResponse = {
-  jwt: string
+export type AppUser = {
+  _id: string
+  name: string
+  image?: string
+  email?: string
+  phone?: string
+  isVerified: boolean
+  following: string[]
+  favorites: string[]
+  role: string
+}
+
+export type AuthTokens = {
+  accessToken: string
   refreshToken: string
 }
 
-export type UserResponse = {
-  jwt: string
-  user: {
-    id: number
-    username: string
-    email: string
-    provider: string
-    confirmed: boolean
-    blocked: boolean
-  }
+export type RefreshTokenResponse = Pick<AuthTokens, "accessToken">
+
+export type AuthResponse = AuthTokens & {
+  user: AppUser
 }
 
-export type User = {
-  jwt: string
-  id: number
-  username: string
-  email: string
-  provider: string
-  confirmed: boolean
-  blocked: boolean
-}
+export type User = AppUser & AuthTokens
 
 export type LoginPayload = {
-  identifier: string
+  phone: string
   password: string
 }
-export type RegisterPayload = {
-  username: string
-  email: string
-  password: string
+
+export type RegisterPayload = LoginPayload & {
+  name: string
+}
+
+export type VerifyOtpPayload = {
+  _id: string
+  otp: string
 }

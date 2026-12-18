@@ -14,17 +14,18 @@ import { TextInput } from "react-native-gesture-handler"
 import MapView, { Region } from "react-native-maps"
 import { Portal } from "react-native-paper"
 import { Text, View } from "../../../components/Themed"
-import { Location } from "../../../components/locations/models/locations.model"
+import { LocationWithRestaurant } from "../../../components/locations/models/locations.model"
 import { RestaurantMarker } from "../../../components/map/restaurant-marker"
 import { MapSearch } from "../../../components/map/search-restaurants/map-search"
 import { RestaurantDetails } from "../../../components/restaurants/restaurant-details"
 import { useAxios } from "../../api/axios-util"
-import { StrapiError } from "../../api/models/strapi-error"
-import { StrapiWrapper } from "../../api/models/strapi-wrapper"
+import { ApiError } from "../../api/models/api-error"
+import { ApiResponse } from "../../api/models/api-response"
 import { usePushNotifications } from "../../shared/hooks/use-notifications"
 import { useCurrentRegionStore } from "../../store/current-region.store"
 const snapPoints = ["45%", "100%"]
 export default function HomeScreen() {
+  const { expoPushToken, notification } = usePushNotifications()
   const mapRef = useRef<MapView>()
 
   const request = useAxios()
@@ -36,82 +37,80 @@ export default function HomeScreen() {
   const [userLocationErrorMsg, setUserLocationErrorMsg] = useState<
     string | null
   >(null)
+  useEffect(() => {
+    ;(async () => {
+      setIsLoadingUserLocation(true)
+      let { status } = await ExpoLocation.requestForegroundPermissionsAsync()
+      if (status !== "granted") {
+        setUserLocationErrorMsg("Permission to access location was denied")
+        setIsLoadingUserLocation(false)
+        return
+      }
 
-  // useEffect(() => {
-  //   ;(async () => {
-  //     setIsLoadingUserLocation(true)
-  //     let { status } = await ExpoLocation.requestForegroundPermissionsAsync()
-  //     if (status !== "granted") {
-  //       setUserLocationErrorMsg("Permission to access location was denied")
-  //       setIsLoadingUserLocation(false)
-  //       return
-  //     }
-
-  //     const location = await ExpoLocation.getCurrentPositionAsync({
-  //       accuracy: ExpoLocation.Accuracy.Highest,
-  //     })
-  //     setUserLocation(location)
-  //     const region: Region = {
-  //       latitude: location.coords.latitude,
-  //       longitude: location.coords.longitude,
-  //       latitudeDelta: 0.04,
-  //       longitudeDelta: 0.05,
-  //     }
-  //     changeRegion(region)
-  //     setUserLocationErrorMsg(null)
-  //     setIsLoadingUserLocation(false)
-  //   })()
-  // }, [])
+      const location = await ExpoLocation.getCurrentPositionAsync({
+        accuracy: ExpoLocation.Accuracy.Highest,
+      })
+      setUserLocation(location)
+      const region: Region = {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+        latitudeDelta: 0.04,
+        longitudeDelta: 0.05,
+      }
+      changeRegion(region)
+      setUserLocationErrorMsg(null)
+      setIsLoadingUserLocation(false)
+    })()
+  }, [])
 
   // Get Locations
-  // const {
-  //   data: locations,
-  //   error: fetchingLocationsError,
-  //   isLoading: isLoadingLocations,
-  // } = useQuery<AxiosResponse<StrapiWrapper<Location[]>, any>, StrapiError>({
-  //   queryKey: ["locations"],
-  //   queryFn: () =>
-  //     request.get<StrapiWrapper<Location[]>>("locations", {
-  //       params: { populate: "restaurant" },
-  //     }),
-  // })
+  const {
+    data: locations,
+    error: fetchingLocationsError,
+    isLoading: isLoadingLocations,
+  } = useQuery<AxiosResponse<ApiResponse<LocationWithRestaurant[]>>, ApiError>({
+    queryKey: ["locations"],
+    queryFn: () =>
+      request.get<ApiResponse<LocationWithRestaurant[]>>("locations", {
+        params: { populate: "restaurant", perPage: 25 },
+      }),
+  })
 
   // ACTIVE RESTAURANT LOCATION
-  // const [activeRestaurantLocation, setActiveRestaurantLocation] =
-  //   useState<Location | null>(null)
+  const [activeRestaurantLocation, setActiveRestaurantLocation] =
+    useState<LocationWithRestaurant | null>(null)
 
-  // const activeRestaurantId =
-  //   activeRestaurantLocation?.attributes.restaurant.data?.id
+  const activeRestaurantId = activeRestaurantLocation?.restaurant?._id
 
   // BOTTOM SHEET
-  // const sheetRef = useRef<BottomSheetModal>(null)
+  const sheetRef = useRef<BottomSheetModal>(null)
 
-  // const [isSheetIndicatorHidden, setIsSheetIndicatorHidden] = useState(false)
-  // const openRestaurantModal = () => {
-  //   sheetRef.current?.present()
-  // }
-  // const closeModal = () => {
-  //   sheetRef.current?.collapse()
-  // }
+  const [isSheetIndicatorHidden, setIsSheetIndicatorHidden] = useState(false)
+  const openRestaurantModal = () => {
+    sheetRef.current?.present()
+  }
+  const closeModal = () => {
+    sheetRef.current?.collapse()
+  }
 
   // bottom sheet
-  // const handleSheetChange = (index: number) => {
-  //   if (index === 1) {
-  //     setIsSheetIndicatorHidden(true)
-  //   } else {
-  //     setIsSheetIndicatorHidden(false)
-  //   }
-  // }
+  const handleSheetChange = (index: number) => {
+    if (index === 1) {
+      setIsSheetIndicatorHidden(true)
+    } else {
+      setIsSheetIndicatorHidden(false)
+    }
+  }
 
   // onRegionChange
-  // const onRegionChange = (region: Region) => {
-  //   changeRegion(region)
-  // }
+  const onRegionChange = (region: Region) => {
+    changeRegion(region)
+  }
 
   // ERROR - USER LOCATION
-  // if (userLocationErrorMsg) {
-  //   console.log(`🚀 ~ TabTwoScreen ~ locationErrorMsg:`, userLocationErrorMsg)
-  // }
+  if (userLocationErrorMsg) {
+    console.log(`🚀 ~ TabTwoScreen ~ locationErrorMsg:`, userLocationErrorMsg)
+  }
 
   // LOADING
   // if (isLoadingUserLocation || isLoadingLocations) {
@@ -119,9 +118,9 @@ export default function HomeScreen() {
   // }
 
   // ERROR - LOCATIONS
-  // if (fetchingLocationsError) {
-  //   console.log(`tionsError:`, fetchingLocationsError)
-  // }
+  if (fetchingLocationsError) {
+    console.log(`tionsError:`, fetchingLocationsError)
+  }
 
   return (
     <View style={styles.container}>
@@ -129,7 +128,7 @@ export default function HomeScreen() {
       <Text>TOKEN</Text>
       <Text>TOKEN</Text>
       <Text>Token: {expoPushToken?.data ?? ""}</Text>
-      <Text>Notification: {data}</Text>
+      <Text>Notification: {JSON.stringify(notification?.request.content.data ?? {})}</Text>
 
       <TextInput value={expoPushToken?.data} />
 
@@ -166,7 +165,7 @@ export default function HomeScreen() {
               {locations &&
                 locations.data.data.map(location => (
                   <RestaurantMarker
-                    key={location.id}
+                    key={location._id}
                     openRestaurantModal={openRestaurantModal}
                     setActiveRestaurantLocation={setActiveRestaurantLocation}
                     location={location}

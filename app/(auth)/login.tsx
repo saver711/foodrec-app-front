@@ -4,60 +4,60 @@ import { Link, Stack } from "expo-router"
 import { Button, StyleSheet } from "react-native"
 import { Text } from "../../components/Themed"
 import {
+  AuthResponse,
   LoginPayload,
   RefreshTokenResponse,
-  User,
-  UserResponse,
 } from "../../components/user/models/user.model"
-import { baseURL, useAxios } from "../api/axios-util"
-import { StrapiError } from "../api/models/strapi-error"
+import { baseURL } from "../api/axios-util"
+import { ApiError } from "../api/models/api-error"
+import { ApiResponse } from "../api/models/api-response"
 import { useUserStore } from "../store/user.store"
 export default function LoginScreen() {
   const { afterSuccessAuth, user: currentUser, logout } = useUserStore()
-  const request = useAxios()
-  const { data, error, isPending, mutate } = useMutation<
-    AxiosResponse<UserResponse>,
-    StrapiError,
-    LoginPayload,
-    unknown
+  const { mutate } = useMutation<
+    AxiosResponse<ApiResponse<AuthResponse>>,
+    ApiError,
+    LoginPayload
   >({
     mutationFn: (loginPayload: LoginPayload) =>
-      axios.post<UserResponse>(`${baseURL}auth/local`, loginPayload),
-    onSuccess: (userResponse) => {
-      const user: User = {
-        jwt: userResponse.data.jwt,
-        ...userResponse.data.user,
-      }
-      afterSuccessAuth(user)
+      axios.post<ApiResponse<AuthResponse>>(
+        `${baseURL}app-users/login/phone`,
+        loginPayload,
+      ),
+    onSuccess: (loginResponse) => {
+      const { user, ...tokens } = loginResponse.data.data
+      afterSuccessAuth({ ...user, ...tokens })
     },
     onError: (error) => {
-      console.log(error.response.data)
+      console.log(error.response?.data)
     },
   })
 
   const { mutate: refresh } = useMutation<
-    AxiosResponse<RefreshTokenResponse>,
-    StrapiError
+    AxiosResponse<ApiResponse<RefreshTokenResponse>>,
+    ApiError
   >({
     mutationFn: () =>
-      axios.post<RefreshTokenResponse>(`${baseURL}token/refresh`),
-    onSuccess: (refreshTokenResponse) => {
+      axios.post<ApiResponse<RefreshTokenResponse>>(
+        `${baseURL}auth/refresh-token`,
+        { refreshToken: currentUser?.refreshToken },
+      ),
+    onSuccess: (refreshResponse) => {
       if (currentUser) {
-        const user: User = {
+        afterSuccessAuth({
           ...currentUser,
-          jwt: refreshTokenResponse.data.jwt,
-        }
-        afterSuccessAuth(user)
+          accessToken: refreshResponse.data.data.accessToken,
+        })
       }
     },
     onError: (error) => {
-      console.log(error.response.data)
+      console.log(error.response?.data)
     },
   })
 
   const login = () => {
     mutate({
-      identifier: "saver2",
+      phone: "01012345678",
       password: "123456",
     })
   }
@@ -67,11 +67,11 @@ export default function LoginScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <Button title="login" onPress={login} />
       <Button title="login" onPress={login} />
-      <Text className="text-white">{baseURL}</Text>
+      <Text>{baseURL}</Text>
       <Button title="login" onPress={login} />
       <Button title="logout" onPress={logout} />
       <Button title="refresh" onPress={() => refresh()} />
-      <Link className="text-white" href="/register">Register</Link>
+      <Link href="/register">Register</Link>
     </>
   )
 }

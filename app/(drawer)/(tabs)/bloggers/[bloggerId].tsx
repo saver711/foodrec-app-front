@@ -2,14 +2,13 @@ import { useQuery } from "@tanstack/react-query"
 import { AxiosResponse } from "axios"
 import { Stack, useLocalSearchParams } from "expo-router"
 import { Text, View } from "../../../../components/Themed"
-import { BloggerMeal } from "../../../../components/meal/models/blogger-meal.model"
+import { MealWithBlogger } from "../../../../components/meal/models/meal.model"
 import { useAxios } from "../../../api/axios-util"
-import { StrapiError } from "../../../api/models/strapi-error"
-import { StrapiWrapper } from "../../../api/models/strapi-wrapper"
+import { ApiError } from "../../../api/models/api-error"
+import { ApiResponse } from "../../../api/models/api-response"
 
 export default function BloggerDetails() {
-  const { bloggerId } = useLocalSearchParams()
-  const theId = +bloggerId
+  const { bloggerId } = useLocalSearchParams<{ bloggerId: string }>()
   const request = useAxios()
 
   // ONE BLOGGER's meals DETAILS
@@ -17,54 +16,30 @@ export default function BloggerDetails() {
     data: bloggerMeals,
     error: fetchingLocationsError,
     isLoading: isLoadingLocations,
-  } = useQuery<AxiosResponse<StrapiWrapper<BloggerMeal[]>, any>, StrapiError>({
-    queryKey: ["blogger-meals", theId],
+  } = useQuery<AxiosResponse<ApiResponse<MealWithBlogger[]>>, ApiError>({
+    queryKey: ["blogger-meals", bloggerId],
     queryFn: () =>
-      request.get<StrapiWrapper<BloggerMeal[]>>("meals", {
-        params: {
-          "populate[0]": "recommendations.blogger.image",
-          "populate[1]": "images",
-          sortByRecommendationsCount: "desc",
-          "filters[recommendations][blogger][id][$eq]": theId,
-        },
+      request.get<ApiResponse<MealWithBlogger[]>>("recommendations", {
+        params: { bloggersIds: bloggerId!, populate: "blogger", perPage: 25 },
       }),
-    // @ts-ignore 👁️
-    select: (res) => ({
-      data: {
-        data: res.data.data.map((meal) => ({
-          ...meal,
-          attributes: {
-            ...meal.attributes,
-            recommendations: {
-              data: meal.attributes.recommendations.data.filter((rec) => {
-                return rec.attributes.blogger.data.id === theId
-              }),
-            },
-          },
-        })),
-      },
-    }),
   })
-  const meals = bloggerMeals as AxiosResponse<StrapiWrapper<BloggerMeal[]>>
 
-  const bloggerData =
-    meals?.data.data[0].attributes.recommendations.data[0].attributes.blogger
+  const blogger = bloggerMeals?.data.data[0]?.blogger
 
   return (
     <>
-      {bloggerData && (
+      {blogger && (
         <Stack.Screen
           options={{
-            title: bloggerData.data.attributes.name,
+            title: blogger.name,
           }}
         />
       )}
 
-      {meals &&
-        meals.data.data.map((meal) => (
-          <View key={meal.id}>
-            <Text>Meal: {meal.attributes.name}</Text>
-            <Text>rec: {meal.attributes.recommendations.data.length}</Text>
+      {bloggerMeals &&
+        bloggerMeals.data.data.map((meal) => (
+          <View key={meal._id}>
+            <Text>Meal: {meal.mealName}</Text>
           </View>
         ))}
     </>

@@ -2,11 +2,11 @@ import { Dispatch, SetStateAction } from "react"
 import { StyleSheet } from "react-native"
 import { Marker } from "react-native-maps"
 import { Text, View } from "../Themed"
-import { Location } from "../locations/models/locations.model"
+import { LocationWithRestaurant } from "../locations/models/locations.model"
 
 type RestaurantMarkerProps = {
-  location: Location
-  setActiveRestaurantLocation: Dispatch<SetStateAction<Location | null>>
+  location: LocationWithRestaurant
+  setActiveRestaurantLocation: Dispatch<SetStateAction<LocationWithRestaurant | null>>
   openRestaurantModal: () => void
 }
 export const RestaurantMarker = ({
@@ -24,13 +24,13 @@ export const RestaurantMarker = ({
     <Marker
       onPress={fetchRestaurant}
       coordinate={{
-        latitude: location.attributes.lat,
-        longitude: location.attributes.long,
+        latitude: location.coordinates.coordinates[1],
+        longitude: location.coordinates.coordinates[0],
       }}
     >
       <View className="flex gap-1 items-center justify-center bg-transparent">
         <View style={styles.dot} />
-        <Text>{location.attributes.restaurant.data.attributes.name}</Text>
+        <Text>{location.restaurant?.name}</Text>
       </View>
     </Marker>
   )

@@ -4,8 +4,8 @@ import { Link } from "expo-router"
 import { Button, Linking, StyleSheet } from "react-native"
 import { Meal } from "../../../../components/meal/models/meal.model"
 import { useAxios } from "../../../api/axios-util"
-import { StrapiError } from "../../../api/models/strapi-error"
-import { StrapiWrapper } from "../../../api/models/strapi-wrapper"
+import { ApiError } from "../../../api/models/api-error"
+import { ApiResponse } from "../../../api/models/api-response"
 
 export default function BloggersScreen() {
   const request = useAxios()
@@ -18,15 +18,10 @@ export default function BloggersScreen() {
     data: mealsData,
     error: fetchingLocationsError,
     isLoading: isLoadingLocations,
-  } = useQuery<AxiosResponse<StrapiWrapper<Meal[]>, any>, StrapiError>({
+  } = useQuery<AxiosResponse<ApiResponse<Meal[]>>, ApiError>({
     queryKey: ["meals"],
-    queryFn: () =>
-      request.get<StrapiWrapper<Meal[]>>("meals", {
-        params: {
-          "populate[0]": "recommendations.blogger.image",
-          "populate[1]": "images",
-          sortByRecommendationsCount: "desc",
-        },
+    queryFn: () => request.get<ApiResponse<Meal[]>>("recommendations", {
+        params: { perPage: 25 },
       }),
   })
 
@@ -39,8 +34,8 @@ export default function BloggersScreen() {
 
       {mealsData &&
         mealsData.data.data.map((meal) => (
-          <Link key={meal.id} className="text-white" href={`/meals/${meal.id}`}>
-            {meal.attributes.name}
+          <Link key={meal._id} className="text-white" href={`/meals/${meal._id}`}>
+            {meal.mealName}
           </Link>
         ))}
     </>

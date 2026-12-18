@@ -1,63 +1,95 @@
-import { useMutation } from "@tanstack/react-query";
-import axios, { AxiosResponse } from "axios";
-import { Link, Stack } from "expo-router";
-import { Button, StyleSheet } from "react-native";
-import { ScrollView } from "react-native-gesture-handler";
+import { useMutation } from "@tanstack/react-query"
+import axios, { AxiosResponse } from "axios"
+import { Link, Stack } from "expo-router"
+import { useState } from "react"
+import { Button, StyleSheet, TextInput } from "react-native"
+import { ScrollView } from "react-native-gesture-handler"
 import {
+  AuthResponse,
   RegisterPayload,
-  User,
-  UserResponse,
-} from "../../components/user/models/user.model";
-import { baseURL, useAxios } from "../api/axios-util";
-import { StrapiError } from "../api/models/strapi-error";
-import { useUserStore } from "../store/user.store";
+  VerifyOtpPayload,
+} from "../../components/user/models/user.model"
+import { baseURL } from "../api/axios-util"
+import { ApiError } from "../api/models/api-error"
+import { ApiResponse } from "../api/models/api-response"
+import { useUserStore } from "../store/user.store"
 
 export default function RegisterScreen() {
-  const { afterSuccessAuth } = useUserStore();
-  const request = useAxios();
-  const { data, error, isPending, mutate } = useMutation<
-    AxiosResponse<UserResponse>,
-    StrapiError,
-    RegisterPayload,
-    unknown
+  const { afterSuccessAuth } = useUserStore()
+  const [otp, setOtp] = useState("")
+  const {
+    data: registerResponse,
+    mutate: register,
+  } = useMutation<
+    AxiosResponse<ApiResponse<AuthResponse>>,
+    ApiError,
+    RegisterPayload
   >({
     mutationFn: (registerPayload: RegisterPayload) =>
-      axios.post<UserResponse>(
-        `${baseURL}auth/local/register`,
+      axios.post<ApiResponse<AuthResponse>>(
+        `${baseURL}app-users/register/phone`,
         registerPayload,
       ),
-    onSuccess: (userResponse) => {
-      const user: User = {
-        jwt: userResponse.data.jwt,
-        ...userResponse.data.user,
-      };
-      afterSuccessAuth(user);
+    onError: (error) => {
+      console.log(error.response?.data)
+    },
+  })
+
+  const { mutate: verifyOtp } = useMutation<
+    AxiosResponse<ApiResponse<AuthResponse>>,
+    ApiError,
+    VerifyOtpPayload
+  >({
+    mutationFn: (verifyOtpPayload: VerifyOtpPayload) =>
+      axios.post<ApiResponse<AuthResponse>>(
+        `${baseURL}app-users/verify-otp`,
+        verifyOtpPayload,
+      ),
+    onSuccess: (verifyResponse) => {
+      const { user, ...tokens } = verifyResponse.data.data
+      afterSuccessAuth({ ...user, ...tokens })
     },
     onError: (error) => {
-      console.log(error.response.data);
+      console.log(error.response?.data)
     },
-  });
-  console.log("🚀 ~ RegisterScreen ~ error:", error)
+  })
 
-  const register = () => {
-    mutate({
-      username: "saver3",
-      email: "saver3@ss.com",
+  const registerTestUser = () => {
+    register({
+      name: "saver3",
+      phone: "01012345678",
       password: "123456",
-    });
-  };
+    })
+  }
 
   return (
     <>
       <ScrollView>
         <Stack.Screen options={{ headerShown: false }} />
-        <Button title="register" onPress={register} />
-        <Button title="register" onPress={register} />
-        <Button title="register" onPress={register} />
+        <Button title="register" onPress={registerTestUser} />
+        <Button title="register" onPress={registerTestUser} />
+        <Button title="register" onPress={registerTestUser} />
+        {registerResponse && (
+          <>
+            <TextInput
+              className="bg-white"
+              placeholder="OTP"
+              keyboardType="number-pad"
+              value={otp}
+              onChangeText={setOtp}
+            />
+            <Button
+              title="verify"
+              onPress={() =>
+                verifyOtp({ _id: registerResponse.data.data.user._id, otp })
+              }
+            />
+          </>
+        )}
         <Link href="/login">Login</Link>
       </ScrollView>
     </>
-  );
+  )
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({})
