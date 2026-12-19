@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Stack, ThemeProvider } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
+import { AssistantLauncher } from "@/features/assistant/components/assistant-launcher"
 import { attachAuthInterceptors } from "@/features/auth/attach-auth-interceptors"
 import { useSessionStore } from "@/features/auth/session-store"
 import { httpClient } from "@/shared/api/http-client"
@@ -31,6 +32,7 @@ export default function RootLayout() {
               <Stack.Screen name="(auth)" options={{ headerShown: false }} />
             </Stack.Protected>
           </Stack>
+          {isSignedIn && <AssistantLauncher />}
         </ThemeProvider>
         <StatusBar style="dark" />
       </QueryClientProvider>
