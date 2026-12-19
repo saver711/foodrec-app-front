@@ -39,3 +39,6 @@ yarn-error.*
 
 expo-env.d.ts
 # @end expo-cli
+# Continuous Native Generation: run `npx expo prebuild` to create these
+/android
+/ios
