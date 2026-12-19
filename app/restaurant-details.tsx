@@ -5,8 +5,7 @@ import { View } from "../components/Themed"
 import { RestaurantDetails } from "../components/restaurants/restaurant-details"
 
 export default function RestaurantDetailsScreen() {
-  const params = useLocalSearchParams()
-  const restaurantID = params["restaurantID"] as unknown as number | undefined
+  const { restaurantID } = useLocalSearchParams<{ restaurantID: string }>()
   // const navigation = router
   const goBack = router.back
   if (!restaurantID) {

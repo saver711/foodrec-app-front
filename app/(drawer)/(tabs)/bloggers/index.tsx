@@ -4,8 +4,8 @@ import { Link } from "expo-router"
 import { Button, Linking, StyleSheet } from "react-native"
 import { Blogger } from "../../../../components/blogger/models/blogger.model"
 import { useAxios } from "../../../api/axios-util"
-import { StrapiError } from "../../../api/models/strapi-error"
-import { StrapiWrapper } from "../../../api/models/strapi-wrapper"
+import { ApiError } from "../../../api/models/api-error"
+import { ApiResponse } from "../../../api/models/api-response"
 
 export default function BloggersScreen() {
   const request = useAxios()
@@ -18,15 +18,11 @@ export default function BloggersScreen() {
     data: bloggersData,
     error: fetchingLocationsError,
     isLoading: isLoadingLocations,
-  } = useQuery<AxiosResponse<StrapiWrapper<Blogger[]>, any>, StrapiError>({
+  } = useQuery<AxiosResponse<ApiResponse<Blogger[]>>, ApiError>({
     queryKey: ["bloggers"],
     queryFn: () =>
-      request.get<StrapiWrapper<Blogger[]>>("bloggers", {
-        params: {
-          "populate[0]": "recommendations",
-          "populate[1]": "image",
-          sortByRecommendationsCount: "desc",
-        },
+      request.get<ApiResponse<Blogger[]>>("bloggers", {
+        params: { sortBy: "recommendations", sortOrder: "desc", perPage: 25 },
       }),
   })
 
@@ -39,8 +35,8 @@ export default function BloggersScreen() {
 
       {bloggersData &&
         bloggersData.data.data.map((blogger) => (
-          <Link key={blogger.id} className="text-white" href={`/bloggers/${blogger.id}`}>
-            {blogger.attributes.name}
+          <Link key={blogger._id} className="text-white" href={`/bloggers/${blogger._id}`}>
+            {blogger.name}
           </Link>
         ))}
     </>

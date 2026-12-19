@@ -1,28 +1,24 @@
-import { AuditKeys } from "../../../app/api/models/audit-keys"
-import { RestaurantAttributes } from "../../restaurants/models/restaurants.model"
+import { Restaurant } from "../../restaurants/models/restaurants.model"
 
 export type Location = {
-  id: number
-  attributes: LocationAttributes & { restaurant: { data: LocationRestaurant | null } }
-}
-export type LocationAttributes = {
+  _id: string
   name: string
-  lat: number
-  long: number
   address: string
-  googleMapsLink: string
-} & AuditKeys
-
-type LocationRestaurant = {
-  id: number
-  attributes: RestaurantAttributes
+  googleMapsUrl: string
+  // GeoJSON orders a point as [longitude, latitude], not [latitude, longitude].
+  coordinates: { type: "Point"; coordinates: [number, number] }
+  restaurant: string
+  recommendations: string[]
 }
 
+export type LocationWithRestaurant = Omit<Location, "restaurant"> & {
+  restaurant: Restaurant | null
+}
 
 export type SavedLocation = {
-  id:number
-  locationId?:number
-  name:string
+  id: number
+  locationId: string
+  name: string
   lat: number
   long: number
   address: string

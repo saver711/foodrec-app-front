@@ -4,12 +4,11 @@ import { Stack, useLocalSearchParams } from "expo-router"
 import { Text } from "../../../../components/Themed"
 import { Meal } from "../../../../components/meal/models/meal.model"
 import { useAxios } from "../../../api/axios-util"
-import { StrapiError } from "../../../api/models/strapi-error"
-import { StrapiWrapper } from "../../../api/models/strapi-wrapper"
+import { ApiError } from "../../../api/models/api-error"
+import { ApiResponse } from "../../../api/models/api-response"
 
 export default function MealDetails() {
-  const { mealId } = useLocalSearchParams()
-  const theId = +mealId
+  const { mealId } = useLocalSearchParams<{ mealId: string }>()
   const request = useAxios()
 
   // ONE MEAL's meals DETAILS
@@ -17,15 +16,9 @@ export default function MealDetails() {
     data: mealData,
     error: fetchingLocationsError,
     isLoading: isLoadingLocations,
-  } = useQuery<AxiosResponse<StrapiWrapper<Meal>, any>, StrapiError>({
-    queryKey: ["meals", theId],
-    queryFn: () =>
-      request.get<StrapiWrapper<Meal>>(`meals/${theId}`, {
-        params: {
-          "populate[0]": "recommendations.blogger.image",
-          "populate[1]": "images",
-        },
-      }),
+  } = useQuery<AxiosResponse<ApiResponse<Meal>>, ApiError>({
+    queryKey: ["meals", mealId],
+    queryFn: () => request.get<ApiResponse<Meal>>(`recommendations/${mealId!}`),
   })
 
   return (
@@ -33,12 +26,12 @@ export default function MealDetails() {
       {mealData && (
         <Stack.Screen
           options={{
-            title: mealData.data.data.attributes.name,
+            title: mealData.data.data.mealName,
           }}
         />
       )}
 
-      {mealData && <Text className="text-white">{mealData.data.data.attributes.name}</Text>}
+      {mealData && <Text className="text-white">{mealData.data.data.mealName}</Text>}
     </>
   )
 }

@@ -1,38 +1,21 @@
-import { AuditKeys } from "../../../app/api/models/audit-keys"
-import { Locale } from "../../../localization/models/locale.model"
-import { Image } from "../../shared/models/image.model"
+import { Blogger } from "../../blogger/models/blogger.model"
 
 export type Meal = {
-  id: number
-  attributes: {
-    name: string
-    locale: Locale
-    recommendations: {
-      data: {
-        id: 5
-        attributes: {
-          quote: string
-          rating: number | null
-          locale: Locale
-          date: Date
-          url: string
-          blogger: {
-            data: {
-              id: number
-              attributes: {
-                name: string
-                locale: Locale
-                image: {
-                  data: Image
-                }
-              } & AuditKeys
-            }
-          }
-        } & AuditKeys
-      }[]
-    }
-    images: {
-      data: Image[]
-    }
-  } & AuditKeys
+  _id: string
+  quote: string
+  rating?: number
+  date: string
+  url: string
+  mealName: string
+  mealDescription: string
+  mealImages: string[]
+  restaurant: string
+  categories: string[]
+  blogger: string
+  locationsCriteria: string
+  locations: string[]
+}
+
+export type MealWithBlogger = Omit<Meal, "blogger"> & {
+  blogger: Blogger
 }

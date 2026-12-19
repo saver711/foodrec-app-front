@@ -18,6 +18,10 @@ export const useUserStore = create<UserStore>((set, get) => {
       set({ isLoadingUserFromLocalStorage: false })
       if (!storedUser) return
       const user: User = JSON.parse(storedUser)
+      if (!user.accessToken) {
+        await SecureStore.deleteItemAsync("user")
+        return
+      }
       set({ user })
     },
     afterSuccessAuth: async (user) => {
