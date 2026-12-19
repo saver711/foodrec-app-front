@@ -1,5 +1,6 @@
 import { StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native"
-import { colors, radius, spacing, typography } from "./theme"
+import { inputStyle } from "./input-style"
+import { colors, spacing, typography } from "./theme"
 
 type TextFieldProps = TextInputProps & {
   label: string
@@ -25,14 +26,5 @@ const styles = StyleSheet.create({
     color: colors.text,
     ...typography.fieldLabel,
   },
-  input: {
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    color: colors.text,
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.body.fontSize,
-  },
+  input: inputStyle,
 })
