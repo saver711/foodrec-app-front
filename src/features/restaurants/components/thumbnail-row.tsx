@@ -3,26 +3,26 @@ import { Image, type PressableProps, StyleSheet, View } from "react-native"
 import { ListRow, ListRowSubtitle, ListRowTitle } from "@/shared/ui/list-row"
 import { radius, spacing } from "@/shared/ui/theme"
 
-type LocationRowProps = PressableProps & {
-  name: string
-  address: string
-  logoUrl?: string
+type ThumbnailRowProps = PressableProps & {
+  title: string
+  subtitle: string
+  imageUrl?: string
   accessory?: ReactNode
 }
 
-export const LocationRow = ({ name, address, logoUrl, accessory, ...pressableProps }: LocationRowProps) => (
-  <ListRow {...pressableProps}>
-    {logoUrl && <Image source={{ uri: logoUrl }} style={styles.logo} />}
+export const ThumbnailRow = ({ title, subtitle, imageUrl, accessory, ...pressableProps }: ThumbnailRowProps) => (
+  <ListRow accessibilityRole="button" {...pressableProps}>
+    {imageUrl && <Image source={{ uri: imageUrl }} style={styles.image} />}
     <View style={styles.texts}>
-      <ListRowTitle>{name}</ListRowTitle>
-      <ListRowSubtitle>{address}</ListRowSubtitle>
+      <ListRowTitle>{title}</ListRowTitle>
+      <ListRowSubtitle>{subtitle}</ListRowSubtitle>
     </View>
     {accessory}
   </ListRow>
 )
 
 const styles = StyleSheet.create({
-  logo: {
+  image: {
     width: 40,
     height: 40,
     borderRadius: radius.md,

@@ -19,7 +19,12 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.ahmedhassan711.foodrec",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCkFd7hWPKlMptbioRjxJhdPuaLggENJes"
+        }
+      }
     },
     "plugins": [
       "expo-router",
