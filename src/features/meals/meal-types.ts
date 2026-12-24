@@ -13,4 +13,5 @@ export type Meal = {
 export type MealFilters = {
   bloggerId?: string
   restaurantId?: string
+  mealName?: string
 }

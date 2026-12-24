@@ -25,6 +25,8 @@ export const radius = {
   full: 999,
 } as const
 
+export const floatingButtonSize = 56
+
 // When this differs from the "fontFamily" of the expo-font plugin's android entry in app.json, Android renders the system font.
 const fontFamily = "Raleway"
 
