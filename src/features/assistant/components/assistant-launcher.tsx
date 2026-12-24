@@ -4,7 +4,7 @@ import { useRouter } from "expo-router"
 import { useRef } from "react"
 import { Pressable, StyleSheet } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { colors, radius, spacing } from "@/shared/ui/theme"
+import { colors, floatingButtonSize, radius, spacing } from "@/shared/ui/theme"
 import type { AssistantNavigation } from "../assistant-types"
 import { getAssistantHref } from "../get-assistant-href"
 import { AssistantChat } from "./assistant-chat"
@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
     right: spacing.lg,
     alignItems: "center",
     justifyContent: "center",
-    width: 56,
-    height: 56,
+    width: floatingButtonSize,
+    height: floatingButtonSize,
     borderRadius: radius.full,
     backgroundColor: colors.primary,
     elevation: 4,

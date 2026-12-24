@@ -1,1 +1,1 @@
-export { default } from "@/features/restaurants/screens/location-search-screen"
+export { default } from "@/features/restaurants/screens/search-screen"
